@@ -295,7 +295,14 @@ ANGRY ANT 内置了 AI 编码技能约束体系，通过 Claude Code 的 Skills 
 特别感谢以下开源项目的贡献：
 
 - [RuoYi](https://gitee.com/y_project/RuoYi) - 后端框架基础
+
 - [Vben Admin](https://www.vben.pro/) - 前端管理后台框架
+
+  **Aant作者之一**
+
+- https://gitee.com/ohaha123  阿庆同学
+
+  
 
 ## 开源协议
 
