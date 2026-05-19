@@ -60,7 +60,7 @@ AI 看似让开发效率倍增，但真正落地到企业环境时，却面临�
 | ![管理后台](docs/screenshots/admin.png) | ![布局](docs/screenshots/buju.png) | ![黑名单](docs/screenshots/hmd.png) |
 |  |  |  |
 | ![OSS](docs/screenshots/oss.png) | ![通知](docs/screenshots/tz.png) | ![组件](docs/screenshots/zujian1.png) |
-| ![地图](D:\Java\git_repository\aant-boot\docs\screenshots\dt.png) | ![](D:\Java\git_repository\aant-boot\docs\screenshots\ditu2.png) |  |
+| ![地图](docs\screenshots\dt.png) | ![](docs\screenshots\ditu2.png) |  |
 
 ### 移动端
 
