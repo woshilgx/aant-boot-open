@@ -1,0 +1,12 @@
+package vip.angryant.project.eform.annotation;
+
+
+import java.lang.annotation.*;
+
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.TYPE, ElementType.ANNOTATION_TYPE})
+public @interface Eform {
+
+    String formName();
+}

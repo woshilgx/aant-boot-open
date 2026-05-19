@@ -1,0 +1,101 @@
+package ${packageName}.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import vip.angryant.framework.aspectj.lang.annotation.Excel;
+import vip.angryant.framework.aspectj.lang.annotation.ExcelImportConfig;
+import vip.angryant.framework.mybatisplus.annotation.*;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
+import java.util.List;
+
+#if($table.crud)
+import vip.angryant.framework.web.entity.BaseEntity;
+#elseif($table.tree)
+import vip.angryant.framework.web.entity.TreeEntity;
+#end
+#foreach ($import in $importList)
+import ${import};
+#end
+
+/**
+ * ${functionName}对象 ${tableName}
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+#if($table.crud)
+    #set($Entity="BaseEntity")
+#elseif($table.tree)
+    #set($Entity="BaseTreeEntity")
+#end
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("${tableName}")
+@ExcelImportConfig
+public class ${ClassName} extends ${Entity}{
+private static final long serialVersionUID = 1L;
+
+#foreach ($column in $columns)
+#if(!$table.isSuperColumn($column.javaField))
+    /** $column.columnComment */
+#if($column.list)
+#set($parentheseIndex=$column.columnComment.indexOf("（"))
+#if($parentheseIndex != -1)
+#set($comment=$column.columnComment.substring(0, $parentheseIndex))
+#else
+#set($comment=$column.columnComment)
+#set($columnLength=$column.columnLength)
+#end
+#if($parentheseIndex != -1)
+    @Excel(name = "${comment}", readConverterExp = "$column.readConverterExp()")
+#elseif($column.javaType == 'Date')
+    @Excel(name = "${comment}", width = 30, dateFormat = "yyyy-MM-dd")
+#else
+    @Excel(name = "${comment}")
+#end
+#end
+#if($column.javaType == 'String' && $column.columnType != 'text'&& $column.columnType != 'longtext')
+    @Size(max = $column.columnLength, message = "$column.columnComment 长度不能超过$column.columnLength")
+#end
+#if($column.isRequired == '1')
+    @NotBlank(message = "$column.columnComment 不能为空")
+#end
+#if($column.isPk == '1')
+    @TableId(type = IdType.ASSIGN_UUID)
+#end
+#if($column.query)
+#if($column.queryType == "EQ")
+    @Eq
+#elseif($column.queryType == "NE")
+    @Ne
+#elseif($column.queryType == "GT")
+    @Gt
+#elseif($column.queryType == "GTE")
+    @Ge
+#elseif($column.queryType == "LT")
+    @Lt
+#elseif($column.queryType == "LTE")
+    @Le
+#elseif($column.queryType == "LIKE")
+    @Like
+#end
+#end
+    private $column.javaType $column.javaField;
+
+#if($column.query)
+    #if($column.queryType == "BETWEEN")
+    @Between(propName = "$column.columnName")
+    @TableField(exist = false)
+    private List<String> ${column.javaField}Between;
+    #end
+#end
+#end
+#end
+
+}

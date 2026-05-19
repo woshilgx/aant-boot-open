@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="${packageName}.mapper.${ClassName}Mapper">
+    
+    <resultMap type="${packageName}.entity.${ClassName}" id="${ClassName}Result">
+#foreach ($column in $columns)
+        <result property="${column.javaField}"    column="${column.columnName}"    />
+#end
+    </resultMap>
+
+    <sql id="select${ClassName}Column">
+            #foreach($column in $columns)
+            a.${column.columnName}#if($foreach.hasNext),#end
+            #end
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="select${ClassName}ListByWrapper" resultType="${packageName}.entity.${ClassName}">
+        SELECT <include refid="select${ClassName}Column"/>
+        FROM ${tableName} a
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysics${ClassName}ById" parameterType="${pkColumn.javaType}">
+        delete from ${tableName} where ${pkColumn.columnName} = #{${pkColumn.javaField}}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysics${ClassName}ByIds" parameterType="String">
+        delete from ${tableName} where ${pkColumn.columnName} in 
+        <foreach item="${pkColumn.javaField}" collection="array" open="(" separator="," close=")">
+            #{${pkColumn.javaField}}
+        </foreach>
+    </delete>
+    
+</mapper>

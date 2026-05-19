@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.system.mapper.SysOpenApiResourceMapper">
+    
+    <resultMap type="vip.angryant.project.system.entity.SysOpenApiResource" id="SysOpenApiResourceResult">
+        <result property="id"    column="id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="resourceName"    column="resource_name"    />
+        <result property="resourceCode"    column="resource_code"    />
+        <result property="resourceType"    column="resource_type"    />
+        <result property="apiPath"    column="api_path"    />
+        <result property="requestMethod"    column="request_method"    />
+        <result property="apiDesc"    column="api_desc"    />
+        <result property="isEnabled"    column="is_enabled"    />
+        <result property="requireAuth"    column="require_auth"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectSysOpenApiResourceColumn">
+            a.id,
+            a.parent_id,
+            a.resource_name,
+            a.resource_code,
+            a.resource_type,
+            a.api_path,
+            a.request_method,
+            a.api_desc,
+            a.is_enabled,
+            a.require_auth,
+            a.order_num,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time,
+            a.remark,
+            a.del_flag
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectSysOpenApiResourceListByWrapper" resultType="vip.angryant.project.system.entity.SysOpenApiResource">
+        SELECT <include refid="selectSysOpenApiResourceColumn"/>
+        FROM sys_open_api_resource a
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysOpenApiResourceById" parameterType="String">
+        delete from sys_open_api_resource where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysOpenApiResourceByIds" parameterType="String">
+        delete from sys_open_api_resource where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

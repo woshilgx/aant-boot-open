@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.ossV2.mapper.OssV2AccessLogMapper">
+
+    <resultMap type="vip.angryant.project.ossV2.entity.OssV2AccessLog" id="OssV2AccessLogResult">
+        <result property="id"    column="id"    />
+        <result property="objectId"    column="object_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="accessType"    column="access_type"    />
+        <result property="ipAddress"    column="ip_address"    />
+        <result property="userAgent"    column="user_agent"    />
+        <result property="accessResult"    column="access_result"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectOssV2AccessLogColumn">
+            a.id,
+            a.object_id,
+            a.user_id,
+            a.access_type,
+            a.ip_address,
+            a.user_agent,
+            a.access_result,
+            a.create_time
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectOssV2AccessLogListByWrapper" resultType="vip.angryant.project.ossV2.entity.OssV2AccessLog">
+        SELECT <include refid="selectOssV2AccessLogColumn"/>
+        FROM oss_v2_access_log a
+        ${ew.customSqlSegment}
+    </select>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssV2AccessLogById" parameterType="Long">
+        delete from oss_v2_access_log where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssV2AccessLogByIds" parameterType="Long">
+        delete from oss_v2_access_log where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

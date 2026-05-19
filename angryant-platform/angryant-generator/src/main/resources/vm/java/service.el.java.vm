@@ -1,0 +1,32 @@
+package ${packageName}.service;
+import ${packageName}.entity .${ClassName};
+import com.baomidou.mybatisplus.extension.service.IService;
+
+
+/**
+ * ${functionName}Service接口
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface I${ClassName}Service extends IService<${ClassName}> {
+
+
+    /**
+     * 物理批量删除${functionName}
+     *
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}ID
+     * @return 结果
+     */
+    int deletePhysics${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+
+    /**
+     * 物理删除${functionName}信息
+     *
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    int deletePhysics${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField});
+
+
+}

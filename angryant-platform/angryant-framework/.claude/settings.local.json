@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"D:/Java/git_repository/angryant-platform/angryant-framework/src/main/java/vip/angryant/project/system/controller/OpenApiLoginController.java\":*)",
+      "Bash(\"D:/Java/git_repository/angryant-platform/angryant-framework/src/main/java/vip/angryant/framework/security/filter/OpenApiInterceptor.java\":*)",
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "Bash(\"D:/Java/git_repository/angryant-platform/angryant-framework/doc/sql/sys_ip_blacklist_2026-04-06.sql\":*)",
+      "Bash(xxd:*)",
+      "Bash(iconv:*)",
+      "Bash(\"D:/Java/git_repository/angryant-biz-blank/src/main/java/vip/angryant/project/demo/test/controller/DemoTestController.java\":*)"
+    ]
+  }
+}

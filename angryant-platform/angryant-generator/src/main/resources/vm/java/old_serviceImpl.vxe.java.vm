@@ -1,0 +1,118 @@
+package ${packageName}.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.google.common.collect.Lists;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import vip.angryant.common.exception.CustomException;
+
+import ${packageName}.mapper.${ClassName}Mapper;
+import ${packageName}.entity .${ClassName};
+import ${packageName}.service.I${ClassName}Service;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * ${functionName}Service业务层处理
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Service
+public class ${ClassName}ServiceImpl extends ServiceImpl<${ClassName}Mapper, ${ClassName}> implements I${ClassName}Service {
+
+    /**
+     * 新增${functionName}
+     * 
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    @Override
+    public int insert${ClassName}(${ClassName} ${className}) {
+        return  baseMapper.insert(${className});
+    }
+
+    /**
+     * 修改${functionName}
+     * 
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    @Override
+    public int update${ClassName}(${ClassName} ${className}) {
+        return  baseMapper.updateById(${className});
+    }
+
+    /**
+     * 批量删除${functionName}
+     *
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int delete${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        if (${pkColumn.javaField}s == null || ${pkColumn.javaField}s.length == 0){
+            throw new CustomException(String.format("批量删除失败，${pkColumn.javaField}s不能为空！"));
+        }
+        List<String> list = Lists.newArrayList();
+        for (String ${pkColumn.javaField} : ${pkColumn.javaField}s) {
+            list.add(${pkColumn.javaField});
+        }
+        return baseMapper.deleteBatchIds(list);
+    }
+
+    /**
+     * 删除${functionName}信息
+     *
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int delete${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField}) {
+        return baseMapper.deleteById(id);
+    }
+
+    /**
+     * 物理批量删除${functionName}
+     * 
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int deletePhysics${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        return baseMapper.deletePhysics${ClassName}ByIds(${pkColumn.javaField}s);
+    }
+
+    /**
+     * 物理删除${functionName}信息
+     * 
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int deletePhysics${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField}) {
+        return baseMapper.deletePhysics${ClassName}ById(${pkColumn.javaField});
+    }
+
+    /**
+     * 根据id差异更新
+     * @param paramMap 需要更新的字段和值
+     * @return  结果
+     */
+    @Override
+    public int editDifferenceById(Map<String, String> paramMap) {
+        UpdateWrapper<${ClassName}> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.eq("id", paramMap.get("id"));
+        paramMap.remove("id");
+        for (Map.Entry<String, String> entry : paramMap.entrySet()) {
+            updateWrapper.set(entry.getKey(), entry.getValue());
+        }
+
+        return baseMapper.update(null, updateWrapper);
+    }
+}

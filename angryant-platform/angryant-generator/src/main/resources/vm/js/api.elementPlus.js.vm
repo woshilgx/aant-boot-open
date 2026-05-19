@@ -1,0 +1,168 @@
+import { requestClient, downloadClient } from '#/api/request';
+import type { PageParams, PageResult } from '#/api/commonModel';
+
+export namespace ${ClassName}ApiModel {
+  /** ${functionName}实体 */
+export type ${ClassName} = {
+        /** ${pkColumn.columnComment} */
+        ${pkColumn.javaField}: string;
+      #foreach($column in $columns)
+        #if(!$column.pk)
+        /** ${column.columnComment} */
+      #if($column.javaType == "String" || $column.javaType == "LocalDateTime" || $column.javaType == "Date")
+        ${column.javaField}: string;
+      #elseif($column.javaType == "Integer" || $column.javaType == "Long" || $column.javaType == "Double" || $column.javaType == "BigDecimal")
+        ${column.javaField}: number;
+      #elseif($column.javaType == "Boolean")
+        ${column.javaField}: boolean;
+      #else
+        ${column.javaField}: any;
+      #end
+        #end
+      #end
+};
+
+  /** ${functionName}查询参数 */
+export type ${ClassName}Query = PageParams & {
+  #foreach($column in $columns)
+    #if($column.query)
+        /** ${column.columnComment} */
+      #if($column.javaType == "String" || $column.javaType == "LocalDateTime" || $column.javaType == "Date")
+        ${column.javaField}?: string;
+      #elseif($column.javaType == "Integer" || $column.javaType == "Long" || $column.javaType == "Double" || $column.javaType == "BigDecimal")
+        ${column.javaField}?: number;
+      #elseif($column.javaType == "Boolean")
+        ${column.javaField}?: boolean;
+      #else
+        ${column.javaField}?: any;
+      #end
+
+      #if($column.queryType == "BETWEEN")
+        /** ${column.columnComment}（范围查询） */
+        ${column.javaField}Between?: string[];
+      #end
+    #end
+  #end
+};
+
+
+// 创建模型初始值的工厂函数
+export function create${BusinessName}(overrides: Partial<${ClassName}> = {}): ${ClassName} {
+    return {
+        ${pkColumn.javaField}: '',
+    #foreach($column in $columns)
+        #if(!$column.pk)
+            #if($column.javaField == 'delFlag')
+        ${column.javaField}: '0',
+            #else
+                #if($column.javaType == "String" || $column.javaType == "LocalDateTime" || $column.javaType == "Date")
+        ${column.javaField}: '',
+                #elseif($column.javaType == "Integer" || $column.javaType == "Long" || $column.javaType == "Double" || $column.javaType == "BigDecimal")
+        ${column.javaField}: 0,
+        #elseif($column.javaType == "Boolean")
+        ${column.javaField}: false,
+        #else
+        ${column.javaField}: null,
+                #end
+            #end
+        #end
+    #end
+    ...overrides
+    };
+    }
+
+  // 创建查询参数初始值的工厂函数
+  export function create${BusinessName}Query(overrides: Partial<${ClassName}Query> = {}): ${BusinessName}Query {
+    return {
+        pageNum: 1,
+        pageSize: 10,
+      #foreach($column in $columns)
+        #if($column.query)
+        ${column.javaField}: undefined,
+          #if($column.queryType == "BETWEEN")
+        ${column.javaField}Between: undefined,
+          #end
+        #end
+      #end
+        ...overrides
+  };
+  }
+}
+
+// ================ API 方法 ================ //
+
+#if($tplCategory == "tree")
+/**
+ * 查询${functionName}列表
+ * @param query 查询参数
+ * @returns ${functionName}列表
+ */
+export const list${BusinessName} = (query: ${ClassName}ApiModel.${ClassName}Query) => {
+    return requestClient.get<${ClassName}ApiModel.${ClassName}[]>('${controllerMapping}/list', {
+        params: query
+    });
+};
+#else
+/**
+ * 查询${functionName}列表
+ * @param query 查询参数
+ * @returns ${functionName}分页列表
+ */
+export const page${BusinessName} = (query: ${ClassName}ApiModel.${ClassName}Query) => {
+    return requestClient.get<PageResult<${ClassName}ApiModel.${ClassName}>>('${controllerMapping}/page', {
+        params: query
+    });
+};
+#end
+
+/**
+ * 查询${functionName}详情
+ * @param ${pkColumn.javaField} ${functionName}ID
+ * @returns ${functionName}详情
+ */
+export const get${BusinessName} = (${pkColumn.javaField}: string) => {
+  return requestClient.get<${ClassName}ApiModel.${ClassName}>('${controllerMapping}/detail', {
+    params: { id: ${pkColumn.javaField} }
+  });
+};
+
+/**
+ * 新增${functionName}
+ * @param data ${functionName}数据
+ * @returns 操作结果
+ */
+export const add${BusinessName} = (data: ${ClassName}ApiModel.${ClassName}) => {
+  return requestClient.post('${controllerMapping}/add', data);
+};
+
+/**
+ * 修改${functionName}
+ * @param data ${functionName}数据
+ * @returns 操作结果
+ */
+export const update${BusinessName} = (data: ${ClassName}ApiModel.${ClassName}) => {
+  return requestClient.post('${controllerMapping}/edit', data);
+};
+
+/**
+ * 删除${functionName}
+ * @param ${pkColumn.javaField} ${functionName}ID
+ * @returns 操作结果
+ */
+export const del${BusinessName} = (${pkColumn.javaField}s: string) => {
+  return requestClient.post('${controllerMapping}/delete', {
+    ids: ${pkColumn.javaField}s
+  });
+};
+
+/**
+ * 导出${functionName}数据
+ * @param query 查询参数
+ * @returns 导出文件
+ */
+export const export${BusinessName} = (query: ${ClassName}ApiModel.${ClassName}Query) => {
+  return downloadClient.get('${controllerMapping}/export', {
+    params: query,
+    responseType: 'blob' // 指定响应类型为二进制文件
+  });
+};

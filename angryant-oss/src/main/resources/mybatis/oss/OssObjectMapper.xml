@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.oss.mapper.OssObjectMapper">
+    
+    <resultMap type="vip.angryant.project.oss.entity.OssObject" id="OssObjectResult">
+        <result property="id"    column="id"    />
+        <result property="albumId"    column="album_id"    />
+        <result property="logo"    column="logo"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="fileUrl"    column="file_url"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="sort"    column="sort"    />
+        <result property="star"    column="star"    />
+        <result property="userId"    column="user_id"    />
+        <result property="imgWidth"    column="img_width"    />
+        <result property="imgHeight"    column="img_height"    />
+        <result property="vedioTime"    column="vedio_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectOssObjectVo">
+        select id, album_id, logo, file_type, file_url, file_name, file_size, sort, star, user_id, img_width, img_height, vedio_time, create_time, update_time, create_by, update_by, remark, del_flag from oss_object
+    </sql>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssObjectById" parameterType="String">
+        delete from oss_object where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssObjectByIds" parameterType="String">
+        delete from oss_object where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

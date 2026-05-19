@@ -1,0 +1,45 @@
+package ${packageName}.query ;
+
+import vip.angryant.common.utils.BasePageQuery;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+#if($table.crud)
+import vip.angryant.framework.web.entity.BaseEntity;
+#elseif($table.tree)
+import vip.angryant.framework.web.entity.TreeEntity;
+#end
+#foreach ($import in $importList)
+import ${import};
+#end
+
+/**
+ * ${functionName}对象 ${tableName}
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("${tableName}")
+public class ${ClassName}Query extends BasePageQuery{
+    private static final long serialVersionUID = 1L;
+
+#foreach ($column in $columns)
+#if(!$table.isSuperColumn($column.javaField))
+    /** $column.columnComment */
+#if($column.list)
+#set($parentheseIndex=$column.columnComment.indexOf("（"))
+#if($parentheseIndex != -1)
+#set($comment=$column.columnComment.substring(0, $parentheseIndex))
+#else
+#set($comment=$column.columnComment)
+#set($columnLength=$column.columnLength)
+#end
+#end
+    private $column.javaType $column.javaField;
+#end
+#end
+
+}

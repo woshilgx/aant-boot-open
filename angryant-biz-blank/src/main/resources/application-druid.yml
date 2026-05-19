@@ -1,0 +1,128 @@
+# 日志配置
+logging:
+  level:
+    vip.angryant: debug
+    org.springframework: warn
+    vip.angryant.project: debug                    # 整个项目包路径
+    vip.angryant.project..controller: debug        # 所有controller包
+    vip.angryant.project..service: debug           # 所有service包
+    vip.angryant.project..mapper: debug            # 所有mapper包
+    org.springframework.web: debug                 # Spring Web日志
+    org.springframework.web.servlet: debug         # Spring MVC日志
+
+# 开发环境配置
+server:
+    # 服务器的HTTP端口，默认为8080
+    port: 8080
+    servlet:
+        # 应用的访问路径
+        context-path: /
+    tomcat:
+        # tomcat的URI编码
+        uri-encoding: UTF-8
+        # tomcat最大线程数，默认为200
+        max-threads: 800
+        # Tomcat启动初始化的线程数，默认值25
+        min-spare-threads: 30
+# 项目相关配置
+angryant:
+    # 名称
+    name: AngryAnt
+    # 版本
+    version: 2.4.0
+    # 版权年份
+    copyrightYear: 2026
+    # 实例演示开关
+    demoEnabled: true
+    # 文件路径 示例（ Windows配置D:/angryant/uploadPath，Linux配置 /home/angryant/uploadPath）
+    #  profile: D:/angryant/uploadPath
+    profile: D:/angryant/uploadPath/blank
+    # 获取ip地址开关
+    addressEnabled: true
+    # 登录失败最大次数锁定登录的时间（分钟）
+    userLockDuration: 30
+    # 登录失败最大次数（分钟）
+    userLoginFailCount: 5
+    #强验证模式(如果加强验证 则有些业务需要admin账号的短信验证码才能操作)
+    valid-supper: false
+    # 登录是否开启验证码 默认是开启的
+    openValidCode: true
+    # 是否开启密码加密传输
+    openEncrytion: true
+    # 是否开启租户模式
+    tenant:
+        open: false
+    # 密码过期时间（天）
+    passwordExpirationTime: 90      # 密码有效期90天（0=不启用密码过期检查）
+
+# 演示模式配置（开发环境关闭）
+demo:
+    enabled: false                    # 演示模式开关（true=只读模式，false=正常模式）
+
+# WebSocket 配置（开发环境关闭，避免日志干扰）
+websocket:
+    enabled: false                   # WebSocket 开关（true=启用，false=禁用）
+    endpoint: /ws/notice              # WebSocket 端点路径
+    allowed-origins: "*"              # 允许的跨域来源
+
+# 数据源配置
+spring:
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: com.mysql.cj.jdbc.Driver
+        druid:
+            # 主库数据源
+            master:
+                url: jdbc:mysql://IP:3306/数据库名称?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+                username: root
+                password: XXXX
+                #url: jdbc:mysql://127.0.0.1:3306/angryant_sw?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+                #username: root
+                #password: root
+
+            # 从库数据源
+            slave:
+                # 从数据源开关/默认关闭
+                enabled: false
+                url: 
+                username: 
+                password: 
+            # 初始连接数
+            initialSize: 5
+            # 最小连接池数量
+            minIdle: 10
+            # 最大连接池数量
+            maxActive: 20
+            # 配置获取连接等待超时的时间
+            maxWait: 60000
+            # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+            timeBetweenEvictionRunsMillis: 60000
+            # 配置一个连接在池中最小生存的时间，单位是毫秒
+            minEvictableIdleTimeMillis: 300000
+            # 配置一个连接在池中最大生存的时间，单位是毫秒
+            maxEvictableIdleTimeMillis: 900000
+            # 配置检测连接是否有效
+            validationQuery: SELECT 1 FROM DUAL
+            testWhileIdle: true
+            testOnBorrow: false
+            testOnReturn: false
+            webStatFilter: 
+                enabled: true
+            statViewServlet:
+                enabled: true
+                # 设置白名单，不填则允许所有访问
+                allow:
+                url-pattern: /druid/*
+                # 控制台管理用户名和密码
+                login-username: 
+                login-password: 
+            filter:
+                stat:
+                    enabled: true
+                    # 慢SQL记录
+                    log-slow-sql: true
+                    slow-sql-millis: 1000
+                    merge-sql: true
+                wall:
+                    config:
+                        multi-statement-allow: true

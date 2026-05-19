@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+		<groupId>vip.angryant</groupId>
+		<artifactId>angryant-platform-boot</artifactId>
+        <version>2.4.0</version>
+    </parent>
+
+    <groupId>vip.angryant</groupId>
+    <artifactId>angryant-generator</artifactId>
+    <version>2.4.0</version>
+    <distributionManagement>
+        <repository>
+            <id>releases</id>
+            <url>http://1.12.240.129:1188/repository/maven-releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>snapshots</id>
+            <url>http://1.12.240.129:1188/repository/maven-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <description>
+       angryant 代码生成器
+    </description>
+
+    <dependencies>
+
+        <!--velocity代码生成使用模板 -->
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity-engine-core</artifactId>
+        </dependency>
+
+        <!-- 核心框架-->
+        <dependency>
+            <groupId>vip.angryant</groupId>
+            <artifactId>angryant-framework</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+    </dependencies>
+
+</project>

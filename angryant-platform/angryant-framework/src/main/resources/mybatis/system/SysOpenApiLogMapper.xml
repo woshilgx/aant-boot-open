@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.system.mapper.SysOpenApiLogMapper">
+    
+    <resultMap type="vip.angryant.project.system.entity.SysOpenApiLog" id="SysOpenApiLogResult">
+        <result property="id"    column="id"    />
+        <result property="appId"    column="app_id"    />
+        <result property="apiPath"    column="api_path"    />
+        <result property="requestMethod"    column="request_method"    />
+        <result property="requestParams"    column="request_params"    />
+        <result property="signature"    column="signature"    />
+        <result property="nonce"    column="nonce"    />
+        <result property="timestamp"    column="timestamp"    />
+        <result property="responseTime"    column="response_time"    />
+        <result property="responseStatus"    column="response_status"    />
+        <result property="errorCode"    column="error_code"    />
+        <result property="errorMessage"    column="error_message"    />
+        <result property="requestIp"    column="request_ip"    />
+        <result property="requestTime"    column="request_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectSysOpenApiLogColumn">
+            a.id,
+            a.app_id,
+            a.api_path,
+            a.request_method,
+            a.request_params,
+            a.signature,
+            a.nonce,
+            a.timestamp,
+            a.response_time,
+            a.response_status,
+            a.error_code,
+            a.error_message,
+            a.request_ip,
+            a.request_time,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time,
+            a.remark,
+            a.del_flag
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectSysOpenApiLogListByWrapper" resultType="vip.angryant.project.system.entity.SysOpenApiLog">
+        SELECT <include refid="selectSysOpenApiLogColumn"/>
+        FROM sys_open_api_log a
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysOpenApiLogById" parameterType="String">
+        delete from sys_open_api_log where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysOpenApiLogByIds" parameterType="String">
+        delete from sys_open_api_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

@@ -1,0 +1,24 @@
+-- 菜单 SQL 默认目录在系统工具下面，可以新建后目录后把菜单迁移过去
+-- 按钮父菜单ID
+SELECT @parentId := uuid();
+insert into sys_menu (menu_id,menu_name, parent_id, order_num,name, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(@parentId,'${functionName}', '${menuId}', '1','${BusinessName}','${businessName}', '${simpleViewPath}/${viewName}', 1, 'C', '0', '${permissionPrefix}:list', '#', 'admin', current_date(), 'admin', current_date(), '${functionName}菜单');
+
+-- 按钮 SQL
+insert into sys_menu  (menu_id,menu_name, parent_id, order_num, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(uuid(),'${functionName}查询', @parentId, '10',  '#', '', 1,  'F', '0', '${permissionPrefix}:list','#', 'admin', current_date(), 'admin', current_date(), '');
+
+insert into sys_menu  (menu_id,menu_name, parent_id, order_num, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(uuid(),'${functionName}查看', @parentId, '20',  '#', '', 1,  'F', '0', '${permissionPrefix}:view','#', 'admin', current_date(), 'admin', current_date(), '');
+
+insert into sys_menu  (menu_id,menu_name, parent_id, order_num, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(uuid(),'${functionName}新增', @parentId, '30',  '#', '', 1,  'F', '0', '${permissionPrefix}:add','#', 'admin', current_date(), 'admin', current_date(), '');
+
+insert into sys_menu  (menu_id,menu_name, parent_id, order_num, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(uuid(),'${functionName}修改', @parentId, '40',  '#', '', 1,  'F', '0', '${permissionPrefix}:edit','#', 'admin', current_date(), 'admin', current_date(), '');
+
+insert into sys_menu  (menu_id,menu_name, parent_id, order_num, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(uuid(),'${functionName}删除', @parentId, '50',  '#', '', 1,  'F', '0', '${permissionPrefix}:remove','#', 'admin', current_date(), 'admin', current_date(), '');
+
+insert into sys_menu  (menu_id,menu_name, parent_id, order_num, path, component, is_frame, menu_type, visible, auth_code, icon, create_by, create_time, update_by, update_time, remark)
+values(uuid(),'${functionName}导出', @parentId, '60',  '#', '', 1,  'F', '0', '${permissionPrefix}:export','#', 'admin', current_date(), 'admin', current_date(), '');

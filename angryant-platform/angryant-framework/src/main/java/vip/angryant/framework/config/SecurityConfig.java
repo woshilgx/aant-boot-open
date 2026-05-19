@@ -1,0 +1,215 @@
+package vip.angryant.framework.config;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import vip.angryant.common.annotation.AnonymousAccess;
+import vip.angryant.framework.security.AngryantSecurityFactory;
+import vip.angryant.framework.security.ValidCodeAuthenticationProcessingFilter;
+import vip.angryant.framework.security.ValidCodeAuthenticationProvider;
+import vip.angryant.framework.security.filter.JwtAuthenticationTokenFilter;
+import vip.angryant.framework.security.filter.PasswordTimeoutFilter;
+import vip.angryant.framework.security.handle.AuthenticationEntryPointImpl;
+import vip.angryant.framework.security.handle.LogoutSuccessHandlerImpl;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * spring security配置
+ *
+ * @author lgx
+ * @date 2020-04-30
+ */
+@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig extends WebSecurityConfigurerAdapter {
+    /**
+     * 自定义用户认证逻辑
+     */
+    @Autowired
+    private UserDetailsService userDetailsService;
+    /**
+     * 认证失败处理类
+     */
+    @Autowired
+    private AuthenticationEntryPointImpl unauthorizedHandler;
+    /**
+     * 退出处理类
+     */
+    @Autowired
+    private LogoutSuccessHandlerImpl logoutSuccessHandler;
+    /**
+     * token认证过滤器
+     */
+    @Autowired
+    private JwtAuthenticationTokenFilter authenticationTokenFilter;
+    @Autowired
+    private ValidCodeAuthenticationProvider validCodeAuthenticationProvider;
+    @Autowired
+    private ApplicationContext applicationContext;
+
+    @Autowired
+    private PasswordTimeoutFilter passwordTimeoutFilter;
+
+    @Autowired(required = false)
+    @Lazy
+    private List<AngryantSecurityFactory> secretFactoryList = new ArrayList<>();
+
+
+    /**
+     * 解决 无法直接注入 AuthenticationManager
+     *
+     * @return
+     * @throws Exception
+     */
+    @Bean
+    @Override
+    public AuthenticationManager authenticationManagerBean() throws Exception {
+        return super.authenticationManagerBean();
+    }
+
+
+    /**
+     * anyRequest          |   匹配所有请求路径
+     * access              |   SpringEl表达式结果为true时可以访问
+     * anonymous           |   匿名可以访问
+     * denyAll             |   用户不能访问
+     * fullyAuthenticated  |   用户完全认证可以访问（非remember-me下自动登录）
+     * hasAnyAuthority     |   如果有参数，参数表示权限，则其中任何一个权限可以访问
+     * hasAnyRole          |   如果有参数，参数表示角色，则其中任何一个角色可以访问
+     * hasAuthority        |   如果有参数，参数表示权限，则其权限可以访问
+     * hasIpAddress        |   如果有参数，参数表示IP地址，如果用户IP和参数匹配，则可以访问
+     * hasRole             |   如果有参数，参数表示角色，则其角色可以访问
+     * permitAll           |   用户可以任意访问
+     * rememberMe          |   允许通过remember-me登录的用户访问
+     * authenticated       |   用户登录后可访问
+     */
+    @Override
+    protected void configure(HttpSecurity httpSecurity) throws Exception {
+        //httpSecurity.headers().contentSecurityPolicy("default-src 'self'");
+        //httpSecurity.csrf().ignoringAntMatchers("/druid/**");
+        // 搜寻匿名标记 url： @AnonymousAccess
+        Map<RequestMappingInfo, HandlerMethod> handlerMethodMap = applicationContext.getBean(RequestMappingHandlerMapping.class).getHandlerMethods();
+        Set<String> anonymousUrls = new HashSet<>();
+        for (Map.Entry<RequestMappingInfo, HandlerMethod> infoEntry : handlerMethodMap.entrySet()) {
+            HandlerMethod handlerMethod = infoEntry.getValue();
+            AnonymousAccess anonymousAccess = handlerMethod.getMethodAnnotation(AnonymousAccess.class);
+            if (anonymousAccess != null) {
+                anonymousUrls.addAll(infoEntry.getKey().getPathPatternsCondition().getPatterns().stream().map(i->i.getPatternString()).collect(Collectors.toList()));
+            }
+        }
+
+        httpSecurity
+                // CRSF禁用，因为不使用session
+                .csrf().disable()
+                .addFilterAt(validCodeAnthenticationProcessingFilter(), UsernamePasswordAuthenticationFilter.class)
+                // 认证失败处理类
+                .exceptionHandling().authenticationEntryPoint(unauthorizedHandler).and()
+                // 基于token，所以不需要session
+                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
+                // 过滤请求
+                .authorizeRequests()
+                // 对于登录login 验证码captchaImage 允许匿名访问
+                .antMatchers("/login", "/regist", "/valid/code/**", "/captchaImage", "/weixin/portal/**", "/weixin/oauth/**", "/front/api/**").anonymous()
+                .antMatchers("/zhfg/**").anonymous()
+                //.antMatchers("/api/**").anonymous()
+                .antMatchers("/txkfapi/**").anonymous()
+                // .antMatchers(HttpMethod.POST,"/common/upload1").permitAll()
+                .antMatchers(HttpMethod.GET,
+                        "/site/**").permitAll()
+                .antMatchers("/ws/**").permitAll()
+                .antMatchers(
+                        HttpMethod.GET,
+                        "/*.html",
+                        "/**/*.html",
+                        "/**/*.css",
+                        "/**/*.js"
+                ).permitAll()
+                // 自定义匿名访问所有url放行
+                .antMatchers(anonymousUrls.toArray(new String[0])).permitAll()
+                .antMatchers("/profile/**").anonymous()
+                .antMatchers("/common/download**").anonymous()
+                .antMatchers("/common/download/resource**").anonymous()
+                .antMatchers("/ossV2/public/**").anonymous() // ossV2 文件访问允许匿名
+                .antMatchers("/swagger-ui.html").anonymous()
+                .antMatchers("/swagger-resources/**").anonymous()
+                .antMatchers("/webjars/**").anonymous()
+//                .antMatchers("/*/api-docs").anonymous()
+                .antMatchers("/druid/**").anonymous()
+                .antMatchers("/flow/actReProcdef/getFlowImgToStream**").anonymous() //工作流流程图过滤
+                .antMatchers("/flow/flowBusiness/showFlowImg**").anonymous() //工作流流程图过滤
+                // 除上面外的所有请求全部需要鉴权认证
+                .anyRequest().authenticated()
+                .and()
+                .headers().frameOptions().disable();
+
+
+        httpSecurity.logout().logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler);
+        // 添加JWT filter
+        httpSecurity.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
+
+        // 是否验证密码过期
+        httpSecurity.addFilterBefore(passwordTimeoutFilter, UsernamePasswordAuthenticationFilter.class);
+
+        secretFactoryList.forEach(i -> {
+            try {
+                httpSecurity.addFilterAt(i.getProcessFilter(super.authenticationManager()), UsernamePasswordAuthenticationFilter.class);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    @Bean
+    public ValidCodeAuthenticationProcessingFilter validCodeAnthenticationProcessingFilter() throws Exception {
+        ValidCodeAuthenticationProcessingFilter filter = new ValidCodeAuthenticationProcessingFilter();
+        filter.setAuthenticationManager(super.authenticationManager());
+        return filter;
+    }
+
+
+    /**
+     * 强散列哈希加密实现
+     */
+    @Bean
+    public BCryptPasswordEncoder bCryptPasswordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * 身份认证接口
+     */
+    @Override
+    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+        auth.userDetailsService(userDetailsService).passwordEncoder(bCryptPasswordEncoder()).and()
+                .authenticationProvider(validCodeAuthenticationProvider);
+        secretFactoryList.forEach(i -> {
+            try {
+                auth.authenticationProvider(i.getAuthenticationProvider());
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+
+}

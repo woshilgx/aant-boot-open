@@ -1,0 +1,56 @@
+package ${packageName}.service;
+import ${packageName}.entity .${ClassName};
+import vip.angryant.framework.service.IBaseService;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
+/**
+ * ${functionName}Service接口
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+public interface I${ClassName}Service extends IBaseService<${ClassName}> {
+
+
+    /**
+     * 分页查询，不集成基类，满足自定义复杂的业务查询
+     * @return 结果
+     */
+    IPage<${ClassName}> select${ClassName}Page(Page<${ClassName}> page, QueryWrapper<${ClassName}> queryWrapper);
+
+    /**
+     * 新增${functionName}
+     *
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+     boolean save${ClassName}(${ClassName} ${className});
+
+     /**
+      * 更新${functionName}
+      *
+      * @param ${className} ${functionName}
+      * @return 结果
+      */
+     boolean update${ClassName}(${ClassName} ${className});
+
+    /**
+     * 物理批量删除${functionName}
+     *
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}ID
+     * @return 结果
+     */
+    int deletePhysics${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+
+    /**
+     * 物理删除${functionName}信息
+     *
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    int deletePhysics${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField});
+
+
+}

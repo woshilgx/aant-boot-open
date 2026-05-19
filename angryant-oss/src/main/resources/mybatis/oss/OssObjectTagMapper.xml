@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.oss.mapper.OssObjectTagMapper">
+    
+    <resultMap type="vip.angryant.project.oss.entity.OssObjectTag" id="OssObjectTagResult">
+        <result property="id"    column="id"    />
+        <result property="objId"    column="obj_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="tagName"    column="tag_name"    />
+
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectOssObjectTagVo">
+        select id, obj_id,user_id,tag_name, create_time, update_time, create_by, update_by, remark, del_flag from oss_object_tag
+    </sql>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssObjectTagById" parameterType="String">
+        delete from oss_object_tag where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssObjectTagByIds" parameterType="String">
+        delete from oss_object_tag where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

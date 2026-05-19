@@ -1,0 +1,205 @@
+package ${packageName}.controller;
+
+import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import vip.angryant.common.utils.poi.ExcelUtil;
+import vip.angryant.framework.aspectj.lang.annotation.Log;
+import vip.angryant.framework.aspectj.lang.enums.BusinessType;
+import vip.angryant.framework.mybatisplus.util.QueryUtil;
+import vip.angryant.framework.mybatisplus.util.WrapperUtil;
+import vip.angryant.framework.web.controller.BaseController;
+import vip.angryant.framework.web.entity.AjaxResult;
+import vip.angryant.framework.web.page.TableDataInfo;
+import vip.angryant.framework.web.page.TableSupport;
+import ${packageName}.entity.${ClassName};
+import ${packageName}.service.I${ClassName}Service;
+
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+#if($table.crud)
+
+#elseif($table.tree)
+#end
+
+/**
+ * ${functionName}Controller
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+@RestController
+@RequestMapping("${controllerMapping}")
+public class ${ClassName}Controller extends BaseController {
+    @Autowired
+    private I${ClassName}Service ${className}Service;
+
+    /**
+     * 查询${functionName} 分页查询
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+    #if($table.crud)
+    @GetMapping("/page")
+    public TableDataInfo page(${ClassName} ${className}) {
+        QueryWrapper<${ClassName}> queryWrapper = QueryUtil.buildWrapper(${className});
+        Page<${ClassName}> page = new Page<>();
+        TableSupport.initRequestPage(${ClassName}.class, page);
+        IPage<${ClassName}> pages = ${className}Service.page(page, queryWrapper);
+        return getDataTable(pages);
+    }
+    #elseif($tplCategory == "tree")
+    @GetMapping("/list")
+    public AjaxResult list(${ClassName} ${className}) {
+        QueryWrapper<${ClassName}> queryWrapper = QueryUtil.buildWrapper(${className});
+        List<${ClassName}> list = ${className}Service.list(queryWrapper);
+        return AjaxResult.success(list);
+    }
+    #end
+
+    /**
+     * 获取${functionName}详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:view')")
+    @GetMapping(value = "/detail")
+    public AjaxResult detail(@RequestParam("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+        return AjaxResult.success(${className}Service.getById(${pkColumn.javaField}));
+    }
+
+    /**
+     * 新增${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
+    @Log(title = "${functionName}", businessType = BusinessType.INSERT)
+    @PostMapping(value = "/add")
+    public AjaxResult add(@Valid @RequestBody ${ClassName} ${className}) {
+         #if($tplCategory == "tree")
+         if(StringUtils.isNotBlank(${className}.getParentId())){
+             if("0".equals(${className}.getParentId())){
+                 ${className}.setParentIds("0,");
+             }else{
+                 ${ClassName} parent = this.getById(${className}.getParentId());
+                 ${className}.setParentIds(parent.getParentIds() + "," +parent.getId());
+             }
+         }
+         #end
+         ${className}Service.save(${className});
+         String id = ${className}.getId();
+         AjaxResult ret = AjaxResult.success("ok");
+         ret.put("data",id);
+         return ret;
+    }
+
+    /**
+     * 修改${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @RequestMapping(value = "/edit",method = {RequestMethod.POST, RequestMethod.PUT})
+    public AjaxResult edit(@Valid @RequestBody ${ClassName} ${className}) {
+        #if($tplCategory == "tree")
+        if(StringUtils.isNotBlank(${className}.getParentId())){
+            if("0".equals(${className}.getParentId())){
+                ${className}.setParentIds("0,");
+            }else{
+                ${ClassName} parent = this.getById(${className}.getParentId());
+                ${className}.setParentIds(parent.getParentIds() + "," +parent.getId());
+            }
+        }
+        #end
+        return toAjax(${className}Service.updateById(${className}));
+    }
+
+    /**
+     * 根据id差异更新
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @PostMapping("/editDifferenceById")
+    public AjaxResult editDifferenceById(@RequestBody Map<String, String> paramMap) {
+        if (!paramMap.containsKey("id")) {
+            return  AjaxResult.error("id参数不能为空");
+        }
+
+        return toAjax( ${className}Service.update(WrapperUtil.toWrapper(paramMap)));
+
+    }
+
+    /**
+     * 删除${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
+    @Log(title = "${functionName}", businessType = BusinessType.DELETE)
+    @RequestMapping(value = "/delete", method = RequestMethod.POST)
+    public AjaxResult delete(@RequestBody Map<String, String[]> requestMap) {
+        String[] idsArr = requestMap.get("ids");
+        if (idsArr == null || idsArr.length == 0) {
+            return AjaxResult.error("参数不能为空");
+        }
+        return toAjax(${className}Service.removeByIds(Arrays.asList(idsArr)));
+    }
+
+    /**
+     * 导出${functionName}列表
+     */
+    @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:export')")
+    @GetMapping("/export")
+    public void export(${ClassName} ${className}, HttpServletResponse response) {
+        try {
+            QueryWrapper<${ClassName}> queryWrapper = QueryUtil.buildWrapper(${className});
+            List<${ClassName}> list = ${className}Service.list(queryWrapper);
+            ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}. class);
+
+            // 设置响应头
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setCharacterEncoding("utf-8");
+            // 防止中文乱码
+            String fileName = URLEncoder.encode("${functionName}", "UTF-8").replaceAll("\\+", "%20");
+            response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+            // 获取输出流并导出Excel
+            ServletOutputStream out = response.getOutputStream();
+            util.exportExcelToStream(list, "${functionName}",out);
+            out.flush();
+        } catch (IOException e) {
+            logger.error("导出Excel失败", e);
+            // 返回错误信息，但需要确保不会与流输出冲突
+            try {
+                response.reset();
+                response.setContentType("application/json");
+                response.setCharacterEncoding("utf-8");
+                response.getWriter().println(JSON.toJSONString(AjaxResult.error("导出失败")));
+
+            } catch (IOException ex) {
+                logger.error("返回错误信息失败", ex);
+            }
+        }
+    }
+
+    /**
+     * 导入${functionName}列表
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:import')")
+    @Log(title = "${functionName}", businessType = BusinessType.IMPORT,methods = "POST")
+    @RequestMapping("/importData")
+    public AjaxResult importData(@RequestParam(required = false) MultipartFile file, HttpServletRequest request) throws Throwable {
+        Object ret = this.${className}Service.importData(file,${ClassName}.class,request,"aa-notice-msg-import");
+        if (ret instanceof  AjaxResult){
+            return (AjaxResult) ret;
+        }
+        return AjaxResult.success(ret);
+    }
+
+}

@@ -1,0 +1,1 @@
+tail -n300 -f run_info.log

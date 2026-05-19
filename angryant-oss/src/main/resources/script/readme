@@ -1,0 +1,3 @@
+启动 sh run.sh start
+停止 sh run.sh stop
+信息日志 sh info_log.sh

@@ -1,0 +1,72 @@
+# =====================================================
+# ossV2 模块配置文件
+# 版本: v1.0
+# 创建日期: 2025-01-25
+# =====================================================
+
+# ========== ossV2 模块配置 ==========
+ossV2:
+  # 存储类型：local, minio, ali_oss, tx_oss
+  storage:
+    type: local  # 本地文件系统（轻量）
+    # type: minio  # MinIO（S3兼容）
+    bucket-name: angryant-oss-v2
+
+    # ========== 本地文件系统配置 ==========
+    local:
+      # 基础路径（绝对路径）
+      base-path: D:/angryant/uploadPath/ossV2
+      # 公开URL前缀
+      public-url-prefix: http://localhost:8080/ossV2/public
+
+    # ========== MinIO 配置（可选） ==========
+    minio:
+      endpoint: http://localhost:9000
+      access-key: minioadmin
+      secret-key: minioadmin123
+      # 路径风格访问（本地MinIO需要）
+      path-style-access: true
+
+    # ========== 阿里云 OSS 配置（可选） ==========
+    ali:
+      endpoint: https://oss-cn-hangzhou.aliyuncs.com
+      access-key: ${OSS_ACCESS_KEY:}
+      secret-key: ${OSS_SECRET_KEY:}
+      bucket-name: your-bucket
+      # CDN加速
+      use-cdn: false
+      cdn-domain: https://cdn.yourdomain.com
+
+    # ========== 腾讯云 COS 配置（可选） ==========
+    tencent:
+      endpoint: https://cos.ap-guangzhou.myqcloud.com
+      secret-id: ${COS_SECRET_ID:}
+      secret-key: ${COS_SECRET_KEY:}
+      bucket-name: your-bucket-1234567890
+
+  # ========== 访问控制配置 ==========
+  access:
+    # 默认访问级别：PUBLIC-公开，PRIVATE-私有
+    default-access-level: PRIVATE
+    # Token过期时间（分钟）
+    token-expire-minutes: 30
+    # 最大访问次数
+    max-access-count: 1
+
+  # ========== 上传限制 ==========
+  upload:
+    # 单个文件最大大小（MB）
+    max-file-size: 100
+    # 总大小（MB）
+    max-request-size: 200
+    # 允许的文件类型（留空则不限制）
+    allowed-types: jpg,jpeg,png,gif,bmp,webp,svg,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar,7z,mp3,mp4,avi
+
+  # ========== 安全配置 ==========
+  security:
+    # 是否启用防盗链
+    referer-check-enabled: false
+    # 允许的Referer白名单
+    allowed-referers: localhost,127.0.0.1
+    # 访问频率限制（每分钟最大次数）
+    rate-limit-per-minute: 100

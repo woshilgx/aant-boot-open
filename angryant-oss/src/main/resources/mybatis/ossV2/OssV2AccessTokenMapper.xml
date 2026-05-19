@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.ossV2.mapper.OssV2AccessTokenMapper">
+
+    <resultMap type="vip.angryant.project.ossV2.entity.OssV2AccessToken" id="OssV2AccessTokenResult">
+        <result property="id"    column="id"    />
+        <result property="objectId"    column="object_id"    />
+        <result property="token"    column="token"    />
+        <result property="accessType"    column="access_type"    />
+        <result property="userId"    column="user_id"    />
+        <result property="expireTime"    column="expire_time"    />
+        <result property="accessCount"    column="access_count"    />
+        <result property="maxAccessCount"    column="max_access_count"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectOssV2AccessTokenColumn">
+            a.id,
+            a.object_id,
+            a.token,
+            a.access_type,
+            a.user_id,
+            a.expire_time,
+            a.access_count,
+            a.max_access_count,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time,
+            a.remark,
+            a.del_flag
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectOssV2AccessTokenListByWrapper" resultType="vip.angryant.project.ossV2.entity.OssV2AccessToken">
+        SELECT <include refid="selectOssV2AccessTokenColumn"/>
+        FROM oss_v2_access_token a
+        ${ew.customSqlSegment}
+    </select>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssV2AccessTokenById" parameterType="String">
+        delete from oss_v2_access_token where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsOssV2AccessTokenByIds" parameterType="String">
+        delete from oss_v2_access_token where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

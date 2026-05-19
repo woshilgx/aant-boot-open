@@ -1,0 +1,45 @@
+package ${packageName}.mapper;
+
+
+import org.springframework.stereotype.Repository;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.ibatis.annotations.Param;
+import vip.angryant.framework.aspectj.lang.annotation.CrudDataScope;
+import ${packageName}.entity .${ClassName};
+
+/**
+ * ${functionName}Mapper接口
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Repository
+@CrudDataScope(permTabel="${tableName}")
+public interface ${ClassName}Mapper extends BaseMapper<${ClassName}> {
+
+
+    /**
+     * 结合mybatis-plus 做查询，主要用于拼接left join
+     */
+    IPage<${ClassName}> select${ClassName}ListByWrapper(Page<${ClassName}> page, @Param(Constants.WRAPPER) QueryWrapper<${ClassName}> queryWrapper);
+
+    /**
+     * 物理删除${functionName}
+     *
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    int deletePhysics${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField});
+
+    /**
+     * 物理批量删除${functionName}
+     *
+     * @param ${pkColumn.javaField}s 需要删除的数据ID
+     * @return 结果
+     */
+    int deletePhysics${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+}

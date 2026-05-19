@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.system.mapper.SysTenantMapper">
+    
+    <resultMap type="vip.angryant.project.system.entity.SysTenant" id="SysTenantResult">
+        <result property="id"    column="id"    />
+        <result property="tenantName"    column="tenant_name"    />
+        <result property="timeStart"    column="time_start"    />
+        <result property="timeEnd"    column="time_end"    />
+        <result property="datasourceId"    column="datasource_id"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectSysTenantColumn">
+ a.id, a.tenant_name, a.time_start, a.time_end, a.datasource_id, a.create_by, a.create_time, a.update_by, a.update_time, a.del_flag, a.remark,    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectSysTenantListByWrapper" resultType="vip.angryant.project.system.entity.SysTenant">
+        SELECT <include refid="selectSysTenantColumn"/>
+        FROM sys_tenant a
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysTenantById" parameterType="String">
+        delete from sys_tenant where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysTenantByIds" parameterType="String">
+        delete from sys_tenant where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

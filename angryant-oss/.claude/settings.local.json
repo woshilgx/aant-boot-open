@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(tree:*)",
+      "WebSearch",
+      "Bash(findstr:*)",
+      "Bash(mvn clean compile:*)",
+      "Bash(test:*)",
+      "Bash(find:*)",
+      "Bash(mvn compile:*)",
+      "Bash(grep:*)"
+    ]
+  }
+}

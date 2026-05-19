@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm list:*)",
+      "Bash(dir \"D:\\\\Java\\\\git_repository\\\\aant-vben-admin\\\\node_modules\\\\.pnpm\")",
+      "Bash(findstr:*)",
+      "WebSearch",
+      "Bash(npm view:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm:*)",
+      "Bash(dir:*)",
+      "Bash(mvn compile:*)",
+      "Bash(javac:*)",
+      "Bash(mvn clean compile:*)",
+      "Bash(xargs:*)",
+      "Bash(find:*)",
+      "Bash(\"D:\\\\Java\\\\git_repository\\\\aant-vben-admin\\\\apps\\\\web-ele\\\\src\\\\utils\\\\chunkUploadUtil.ts\" << 'EOF'\n\n/**\n * 计算文件的MD5值（用于秒传检查）\n *\n * @param file 文件对象\n * @param onProgress 进度回调（可选）\n * @returns MD5字符串\n */\nexport const calculateFileMD5 = async \\(\n  file: File,\n  onProgress?: \\(percent: number\\) => void\n\\): Promise<string> => {\n  const MD5_CHUNK_SIZE = 2 * 1024 * 1024; // 2MB per chunk\n\n  return new Promise\\(\\(resolve, reject\\) => {\n    const spark = new SparkMD5.ArrayBuffer\\(\\);\n    const fileReader = new FileReader\\(\\);\n    const chunks = Math.ceil\\(file.size / MD5_CHUNK_SIZE\\);\n    let currentChunk = 0;\n\n    fileReader.onload = \\(e\\) => {\n      spark.append\\(e.target?.result as ArrayBuffer\\);\n      currentChunk++;\n\n      // 报告进度\n      if \\(onProgress\\) {\n        onProgress\\(Math.floor\\(\\(currentChunk / chunks\\) * 100\\)\\);\n      }\n\n      if \\(currentChunk < chunks\\) {\n        loadNext\\(\\);\n      } else {\n        const md5 = spark.end\\(\\);\n        resolve\\(md5\\);\n      }\n    };\n\n    fileReader.onerror = \\(\\) => {\n      reject\\(new Error\\('MD5计算失败'\\)\\);\n    };\n\n    const loadNext = \\(\\) => {\n      const start = currentChunk * MD5_CHUNK_SIZE;\n      const end = Math.min\\(start + MD5_CHUNK_SIZE, file.size\\);\n      fileReader.readAsArrayBuffer\\(file.slice\\(start, end\\)\\);\n    };\n\n    loadNext\\(\\);\n  }\\);\n};\nEOF)",
+      "Bash(test:*)",
+      "Bash(mvn:*)",
+      "Bash(ls:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npx vue-tsc:*)"
+    ]
+  }
+}

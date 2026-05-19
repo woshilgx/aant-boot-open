@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.system.mapper.SysNoticeReceiverMapper">
+
+    <resultMap type="vip.angryant.project.system.entity.SysNoticeReceiver" id="SysNoticeReceiverResult">
+        <result property="receiverId"    column="receiver_id"    />
+        <result property="noticeId"      column="notice_id"      />
+        <result property="receiverType"  column="receiver_type"  />
+        <result property="receiverIdRef" column="receiver_id_ref"/>
+        <result property="receiverName"  column="receiver_name"  />
+        <result property="readStatus"    column="read_status"    />
+        <result property="readTime"      column="read_time"      />
+        <result property="delFlag"       column="del_flag"       />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"        column="remark"         />
+        <!-- 联表查询字段 -->
+        <result property="noticeTitle"   column="notice_title"   />
+        <result property="noticeType"    column="notice_type"    />
+        <result property="noticeContent" column="notice_content" />
+        <result property="sendTime"      column="send_time"      />
+        <result property="senderId"      column="sender_id"      />
+        <result property="priority"      column="priority"       />
+        <result property="expireTime"    column="expire_time"    />
+        <result property="senderName"    column="sender_name"    />
+        <result property="senderAvatar"  column="sender_avatar"  />
+        <!-- ✅ 附件字段（通过联表查询获取） -->
+        <result property="attachmentIds" column="attachment_ids" />
+    </resultMap>
+
+    <sql id="selectSysNoticeReceiverVo">
+        select receiver_id, notice_id, receiver_type, receiver_id_ref, receiver_name,
+               read_status, read_time, del_flag, create_by, create_time, update_by, update_time, remark
+        from sys_notice_receiver
+    </sql>
+
+    <select id="selectSysNoticeReceiverList" parameterType="vip.angryant.project.system.entity.SysNoticeReceiver" resultMap="SysNoticeReceiverResult">
+        <include refid="selectSysNoticeReceiverVo"/>
+        <where>
+            del_flag = '0'
+            <if test="noticeId != null and noticeId != ''">
+                AND notice_id = #{noticeId}
+            </if>
+            <if test="receiverType != null and receiverType != ''">
+                AND receiver_type = #{receiverType}
+            </if>
+            <if test="receiverIdRef != null and receiverIdRef != ''">
+                AND receiver_id_ref = #{receiverIdRef}
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                AND receiver_name like concat('%', #{receiverName}, '%')
+            </if>
+            <if test="readStatus != null and readStatus != ''">
+                AND read_status = #{readStatus}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectSysNoticeReceiverById" parameterType="String" resultMap="SysNoticeReceiverResult">
+        <include refid="selectSysNoticeReceiverVo"/>
+        where receiver_id = #{receiverId}
+    </select>
+
+    <select id="selectUnreadCountByUserId" parameterType="String" resultType="int">
+        select count(*) from sys_notice_receiver
+        where receiver_id_ref = #{userId}
+          and receiver_type = 'USER'
+          and read_status = '0'
+          and del_flag = '0'
+    </select>
+
+    <select id="selectUserNotices" resultMap="SysNoticeReceiverResult">
+        <include refid="selectSysNoticeReceiverVo"/>
+        where receiver_id_ref = #{userId}
+          and receiver_type = 'USER'
+          and del_flag = '0'
+        <if test="readStatus != null">
+            and read_status = #{readStatus}
+        </if>
+        order by create_time desc
+    </select>
+
+    <insert id="insertSysNoticeReceiver" parameterType="vip.angryant.project.system.entity.SysNoticeReceiver">
+        insert into sys_notice_receiver
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="receiverId != null and receiverId != ''">receiver_id,</if>
+            <if test="noticeId != null and noticeId != ''">notice_id,</if>
+            <if test="receiverType != null and receiverType != ''">receiver_type,</if>
+            <if test="receiverIdRef != null and receiverIdRef != ''">receiver_id_ref,</if>
+            <if test="receiverName != null and receiverName != ''">receiver_name,</if>
+            <if test="readStatus != null">read_status,</if>
+            <if test="readTime != null">read_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="remark != null">remark,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="receiverId != null and receiverId != ''">#{receiverId},</if>
+            <if test="noticeId != null and noticeId != ''">#{noticeId},</if>
+            <if test="receiverType != null and receiverType != ''">#{receiverType},</if>
+            <if test="receiverIdRef != null and receiverIdRef != ''">#{receiverIdRef},</if>
+            <if test="receiverName != null and receiverName != ''">#{receiverName},</if>
+            <if test="readStatus != null">#{readStatus},</if>
+            <if test="readTime != null">#{readTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="remark != null">#{remark},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <insert id="batchInsertReceivers">
+        insert into sys_notice_receiver (receiver_id, notice_id, receiver_type, receiver_id_ref,
+                                         receiver_name, read_status, del_flag, create_by, create_time)
+        values
+        <foreach collection="receivers" item="item" separator=",">
+            (#{item.receiverId}, #{item.noticeId}, #{item.receiverType}, #{item.receiverIdRef},
+             #{item.receiverName}, #{item.readStatus}, #{item.delFlag}, #{item.createBy}, sysdate())
+        </foreach>
+    </insert>
+
+    <update id="updateSysNoticeReceiver" parameterType="vip.angryant.project.system.entity.SysNoticeReceiver">
+        update sys_notice_receiver
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="readStatus != null">read_status = #{readStatus},</if>
+            <if test="readTime != null">read_time = #{readTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </trim>
+        where receiver_id = #{receiverId}
+    </update>
+
+    <update id="markAsRead" parameterType="String">
+        update sys_notice_receiver
+        set read_status = '1',
+            read_time = sysdate(),
+            update_time = sysdate()
+        where receiver_id = #{receiverId}
+    </update>
+
+    <update id="batchMarkAsRead">
+        update sys_notice_receiver
+        set read_status = '1',
+            read_time = sysdate(),
+            update_time = sysdate()
+        where receiver_id_ref = #{userId}
+          and receiver_type = 'USER'
+          and notice_id in
+        <foreach collection="noticeIds" item="noticeId" open="(" separator="," close=")">
+            #{noticeId}
+        </foreach>
+    </update>
+
+    <delete id="deleteSysNoticeReceiverById" parameterType="String">
+        update sys_notice_receiver set del_flag = '1' where receiver_id = #{receiverId}
+    </delete>
+
+    <delete id="deleteSysNoticeReceiverByIds" parameterType="String">
+        update sys_notice_receiver set del_flag = '1' where receiver_id in
+        <foreach item="receiverId" collection="array" open="(" separator="," close=")">
+            #{receiverId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteReceiversByNoticeId" parameterType="String">
+        delete from sys_notice_receiver where notice_id = #{noticeId}
+    </delete>
+
+    <!-- 查询当前用户的消息列表（包含发送者和消息详情） -->
+    <select id="selectMyMessages" parameterType="vip.angryant.project.system.entity.SysNoticeReceiver" resultMap="SysNoticeReceiverResult">
+        SELECT
+        nr.receiver_id,
+        nr.notice_id,
+        nr.receiver_type,
+        nr.receiver_id_ref,
+        nr.receiver_name,
+        nr.read_status,
+        nr.read_time,
+        nr.create_time,
+        n.notice_title,
+        n.notice_type,
+        n.notice_content,
+        n.send_time,
+        n.sender_id,
+        n.priority,
+        n.expire_time,
+        n.attachment_ids,
+        u.nick_name AS sender_name,
+        u.avatar AS sender_avatar
+        FROM sys_notice_receiver nr
+        LEFT JOIN sys_notice n ON nr.notice_id = n.notice_id
+        LEFT JOIN sys_user u ON n.sender_id = u.user_id
+        <where>
+            nr.del_flag = '0'
+            <if test="noticeId != null and noticeId != ''">
+                AND nr.notice_id = #{noticeId}
+            </if>
+            <if test="receiverType != null and receiverType != ''">
+                AND nr.receiver_type = #{receiverType}
+            </if>
+            <if test="receiverIdRef != null and receiverIdRef != ''">
+                AND nr.receiver_id_ref = #{receiverIdRef}
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                AND nr.receiver_name LIKE CONCAT('%', #{receiverName}, '%')
+            </if>
+            <if test="readStatus != null and readStatus != ''">
+                AND nr.read_status = #{readStatus}
+            </if>
+        </where>
+        ORDER BY n.send_time DESC
+    </select>
+
+    <!-- 分页查询当前用户的消息列表（包含发送者和消息详情） -->
+    <select id="selectMyMessagesPage" resultMap="SysNoticeReceiverResult">
+        SELECT
+        nr.receiver_id,
+        nr.notice_id,
+        nr.receiver_type,
+        nr.receiver_id_ref,
+        nr.receiver_name,
+        nr.read_status,
+        nr.read_time,
+        nr.create_time,
+        n.notice_title,
+        n.notice_type,
+        n.notice_content,
+        n.send_time,
+        n.sender_id,
+        n.priority,
+        n.expire_time,
+        n.attachment_ids,
+        u.nick_name AS sender_name,
+        u.avatar AS sender_avatar
+        FROM sys_notice_receiver nr
+        LEFT JOIN sys_notice n ON nr.notice_id = n.notice_id
+        LEFT JOIN sys_user u ON n.sender_id = u.user_id
+        ${ew.customSqlSegment}
+    </select>
+
+    <!-- 根据消息ID和用户ID查询接收者记录（包含发送者和消息详情） -->
+    <select id="selectByNoticeIdAndUserId" resultMap="SysNoticeReceiverResult">
+        SELECT
+        nr.receiver_id,
+        nr.notice_id,
+        nr.receiver_type,
+        nr.receiver_id_ref,
+        nr.receiver_name,
+        nr.read_status,
+        nr.read_time,
+        nr.create_time,
+        n.notice_title,
+        n.notice_content,
+        n.send_time,
+        n.sender_id,
+        n.priority,
+        n.expire_time,
+        n.attachment_ids,
+        u.nick_name AS sender_name,
+        u.avatar AS sender_avatar
+        FROM sys_notice_receiver nr
+        LEFT JOIN sys_notice n ON nr.notice_id = n.notice_id
+        LEFT JOIN sys_user u ON n.sender_id = u.user_id
+        WHERE nr.del_flag = '0'
+        AND nr.notice_id = #{noticeId}
+        AND nr.receiver_id_ref = #{userId}
+        LIMIT 1
+    </select>
+
+</mapper>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.system.mapper.SysOpenAppMapper">
+    
+    <resultMap type="vip.angryant.project.system.entity.SysOpenApp" id="SysOpenAppResult">
+        <result property="id"    column="id"    />
+        <result property="appId"    column="app_id"    />
+        <result property="appSecret"    column="app_secret"    />
+        <result property="appName"    column="app_name"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="contactPerson"    column="contact_person"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <result property="contactEmail"    column="contact_email"    />
+        <result property="appStatus"    column="app_status"    />
+        <result property="ipWhitelist"    column="ip_whitelist"    />
+        <result property="rateLimit"    column="rate_limit"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectSysOpenAppColumn">
+            a.id,
+            a.app_id,
+            a.app_secret,
+            a.app_name,
+            a.company_name,
+            a.contact_person,
+            a.contact_phone,
+            a.contact_email,
+            a.app_status,
+            a.ip_whitelist,
+            a.rate_limit,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time,
+            a.remark,
+            a.del_flag
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectSysOpenAppListByWrapper" resultType="vip.angryant.project.system.entity.SysOpenApp">
+        SELECT <include refid="selectSysOpenAppColumn"/>
+        FROM sys_open_app a
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysOpenAppById" parameterType="String">
+        delete from sys_open_app where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsSysOpenAppByIds" parameterType="String">
+        delete from sys_open_app where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

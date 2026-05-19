@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.angryant.project.demo.resume.mapper.DemoResumeMapper">
+    
+    <resultMap type="vip.angryant.project.demo.resume.entity.DemoResume" id="DemoResumeResult">
+        <result property="id"    column="id"    />
+        <result property="profilePhoto"    column="profile_photo"    />
+        <result property="name"    column="name"    />
+        <result property="sex"    column="sex"    />
+        <result property="nation"    column="nation"    />
+        <result property="addressCode"    column="address_code"    />
+        <result property="detailAddress"    column="detail_address"    />
+        <result property="mapPoint"    column="map_point"    />
+        <result property="leaveTime"    column="leave_time"    />
+        <result property="salary"    column="salary"    />
+        <result property="skill"    column="skill"    />
+        <result property="synopsis"    column="synopsis"    />
+        <result property="production"    column="production"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectDemoResumeColumn">
+            a.id,
+            a.profile_photo,
+            a.name,
+            a.sex,
+            a.nation,
+            a.address_code,
+            a.detail_address,
+            a.map_point,
+            a.leave_time,
+            a.salary,
+            a.skill,
+            a.synopsis,
+            a.production,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time,
+            a.remark,
+            a.del_flag
+    </sql>
+
+    <!-- 构建查询以及分页，主要用于组合查询 -->
+    <select id="selectDemoResumeListByWrapper" resultType="vip.angryant.project.demo.resume.entity.DemoResume">
+        SELECT <include refid="selectDemoResumeColumn"/>
+        FROM demo_resume a
+        ${ew.customSqlSegment}
+    </select>
+
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsDemoResumeById" parameterType="String">
+        delete from demo_resume where id = #{id}
+    </delete>
+
+    <!-- 物理删除  -->
+    <delete id="deletePhysicsDemoResumeByIds" parameterType="String">
+        delete from demo_resume where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

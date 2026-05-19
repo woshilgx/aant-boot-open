@@ -1,0 +1,242 @@
+package ${packageName}.controller;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import vip.angryant.common.utils.StringUtils;
+import vip.angryant.common.utils.poi.ExcelUtil;
+import vip.angryant.framework.aspectj.lang.annotation.Log;
+import vip.angryant.framework.aspectj.lang.enums.BusinessType;
+import vip.angryant.framework.mybatisplus.util.WrapperUtil;
+import vip.angryant.framework.web.controller.BaseController;
+import vip.angryant.framework.web.entity.AjaxResult;
+import vip.angryant.framework.web.page.TableDataInfo;
+import vip.angryant.framework.web.page.TableSupport;
+
+import ${packageName}.entity.${ClassName};
+import ${packageName}.service.I${ClassName}Service;
+import javax.validation.Valid;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+#if($table.crud)
+
+#elseif($table.tree)
+#end
+
+/**
+ * ${functionName}Controller
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+@RestController
+@RequestMapping("/${moduleName}/${businessName}")
+public class ${ClassName}Controller extends BaseController {
+    @Autowired
+    private I${ClassName}Service ${className}Service;
+
+    /**
+     * 查询${functionName}列表
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+    @GetMapping("/list")
+    #if($table.crud)
+    public TableDataInfo list(${ClassName} ${className}) {
+        QueryWrapper<${ClassName}> queryWrapper = this.initQueryWrapper(${className});
+        Page<${ClassName}> page = new Page<>();
+        TableSupport.initRequestPage(${ClassName}. class,page);
+        IPage<${ClassName}> pages = ${className}Service.page(page, queryWrapper);
+        return getDataTable(pages);
+    }
+    #elseif($table.tree)
+    public AjaxResult list(${ClassName} ${className}) {
+            List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
+            return AjaxResult.success(list);
+     }
+    #end
+
+    /**
+     * 获取${functionName}详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+    @GetMapping(value = "/{${pkColumn.javaField}}")
+    public AjaxResult getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
+        return AjaxResult.success(${className}Service.getById(${pkColumn.javaField}));
+    }
+
+    /**
+     * 新增${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
+    @Log(title = "${functionName}", businessType = BusinessType.INSERT)
+##    @PostMapping
+    public AjaxResult add(@Valid @RequestBody ${ClassName} ${className}) {
+        return toAjax(${className}Service.save(${className}));
+    }
+
+    /**
+     * 修改${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @PostMapping
+    public AjaxResult edit(@Valid @RequestBody ${ClassName} ${className}) {
+        if (StringUtils.isBlank(${className}.getId())){
+            return this.add(${className});
+        }
+        return toAjax(${className}Service.updateById(${className}));
+    }
+
+    /**
+     * 根据id差异更新
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @PostMapping("/editDifferenceById")
+    public AjaxResult editDifferenceById(@RequestBody Map<String, String> paramMap) {
+        if (!paramMap.containsKey("id")) {
+            return  AjaxResult.error("id参数不能为空");
+        }
+
+        return toAjax( ${className}Service.update(WrapperUtil.toWrapper(paramMap)));
+
+    }
+
+    /**
+     * 删除${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
+    @Log(title = "${functionName}", businessType = BusinessType.DELETE)
+    @PostMapping("/{${pkColumn.javaField}s}")
+    public AjaxResult remove(@PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        return toAjax(${className}Service.removeByIds(Arrays.asList(${pkColumn.javaField}s)));
+    }
+
+    /**
+     * 导出${functionName}列表
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:export')")
+    @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
+    @GetMapping("/export")
+    public AjaxResult export(${ClassName} ${className}) {
+        QueryWrapper<${ClassName}> queryWrapper = this.initQueryWrapper(${className});
+        List<${ClassName}> list = ${className}Service.list(queryWrapper);
+        ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}. class);
+        return util.exportExcel(list, "${businessName}");
+    }
+
+
+    /**
+     * 初始化查询条件，提供给导出和列表查询等前端条件查询
+     * @param ${className}
+     * @return com.baomidou.mybatisplus.core.conditions.query.QueryWrapper
+     */
+    private QueryWrapper<${ClassName}> initQueryWrapper(${ClassName} ${className}) {
+        //根据前端设置查询条件
+        QueryWrapper<${ClassName}> queryWrapper = new  QueryWrapper<>();
+
+#foreach($column in $columns)
+#set($queryType=$column.queryType)
+#set($javaField=$column.javaField)
+#set($javaType=$column.javaType)
+#set($columnName=$column.columnName)
+#if($column.javaField.length() > 2 && $column.javaField.substring(1,2).matches("[A-Z]"))
+#set($AttrName=$column.javaField)
+#else
+#set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+#end
+#if($column.query)
+#if($column.queryType == "EQ")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.eq("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.eq("$columnName",${className}.get$AttrName());
+    }
+#end
+#elseif($queryType == "NE")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.ne("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.ne("$columnName",${className}.get$AttrName());
+    }
+#end
+#elseif($queryType == "GT")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.gt("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.gt("$columnName",${className}.get$AttrName());
+    }
+#end
+#elseif($queryType == "GTE")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.ge("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.ge("$columnName",${className}.get$AttrName());
+    }
+#end
+#elseif($queryType == "LT")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.lt("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.lt("$columnName",${className}.get$AttrName());
+    }
+#end
+#elseif($queryType == "LTE")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.le("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.le("$columnName",${className}.get$AttrName());
+    }
+#end
+
+#elseif($queryType == "LIKE")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+        queryWrapper.like("$columnName",${className}.get$AttrName());
+    }
+#else
+    if(${className}.get$AttrName() != null){
+        queryWrapper.like("$columnName",${className}.get$AttrName());
+    }
+#end
+ #elseif($queryType == "BETWEEN")
+#if($javaType == "String")
+    if(StringUtils.isNotBlank(${className}.get$AttrName())){
+       queryWrapper.between("$columnName","属性开始","属性结束");
+    }
+#else
+    if(${className}.get$AttrName() != null){
+       queryWrapper.between("$columnName","属性开始","属性结束");
+    }
+#end
+
+#end
+#end
+#end
+
+        return  queryWrapper;
+    }
+}

@@ -1,0 +1,42 @@
+package ${packageName}.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.stereotype.Service;
+
+import ${packageName}.mapper.${ClassName}Mapper;
+import ${packageName}.entity .${ClassName};
+import ${packageName}.service.I${ClassName}Service;
+
+
+/**
+ * ${functionName}Service业务层处理
+ * 
+ * @author ${author}
+ * @date ${datetime}
+ */
+@Service
+public class ${ClassName}ServiceImpl extends ServiceImpl<${ClassName}Mapper, ${ClassName}> implements I${ClassName}Service {
+
+    /**
+     * 物理批量删除${functionName}
+     * 
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int deletePhysics${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        return baseMapper.deletePhysics${ClassName}ByIds(${pkColumn.javaField}s);
+    }
+
+    /**
+     * 物理删除${functionName}信息
+     * 
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int deletePhysics${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField}) {
+        return baseMapper.deletePhysics${ClassName}ById(${pkColumn.javaField});
+    }
+
+}

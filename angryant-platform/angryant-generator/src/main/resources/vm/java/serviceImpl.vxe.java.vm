@@ -1,0 +1,95 @@
+package ${packageName}.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import vip.angryant.framework.service.impl.BaseServiceImpl;
+
+#if($table.crud)
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+#elseif($table.tree)
+import vip.angryant.framework.service.impl.BaseTreeServiceImpl;
+#end
+
+
+import ${packageName}.mapper.${ClassName}Mapper;
+import ${packageName}.entity .${ClassName};
+import ${packageName}.service.I${ClassName}Service;
+
+
+/**
+ * ${functionName}Service业务层处理
+ *
+ * @author ${author}
+ * @date ${datetime}
+ */
+#if($table.crud)
+    #set($ServiceName="ServiceImpl")
+#elseif($table.tree)
+    #set($ServiceName="BaseTreeServiceImpl")
+#end
+@Service
+public class ${ClassName}ServiceImpl extends BaseServiceImpl<${ClassName}Mapper, ${ClassName}> implements I${ClassName}Service {
+
+
+    /**
+     * 分页查询，不集成基类，满足自定义复杂的业务查询
+     * @param page     分页数据
+     * @param queryWrapper  查询条件
+     * @return com.baomidou.mybatisplus.core.metadata.IPage<vip.angryant.project.system.entity .SysUser>
+     */
+    @Override
+    public IPage<${ClassName}> select${ClassName}Page(Page<${ClassName}> page, QueryWrapper<${ClassName}> queryWrapper) {
+        return baseMapper.select${ClassName}ListByWrapper(page,queryWrapper);
+    }
+
+    /**
+     * 新增${functionName}
+     *
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    @Override
+    public boolean save${ClassName}(${ClassName} ${className}) {
+        boolean  ret = SqlHelper.retBool(baseMapper.insert(${className}));
+        return ret;
+    }
+
+    /**
+     * 修改${functionName}
+     *
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    @Override
+    public boolean update${ClassName}(${ClassName} ${className}) {
+        boolean ret = SqlHelper.retBool(baseMapper.updateById(${className}));
+        return ret;
+    }
+
+
+    /**
+     * 物理批量删除${functionName}
+     *
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int deletePhysics${ClassName}ByIds(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        return baseMapper.deletePhysics${ClassName}ByIds(${pkColumn.javaField}s);
+    }
+
+    /**
+     * 物理删除${functionName}信息
+     *
+     * @param ${pkColumn.javaField} ${functionName}ID
+     * @return 结果
+     */
+    @Override
+    public int deletePhysics${ClassName}ById(${pkColumn.javaType} ${pkColumn.javaField}) {
+        return baseMapper.deletePhysics${ClassName}ById(${pkColumn.javaField});
+    }
+
+}
