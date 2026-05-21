@@ -167,7 +167,7 @@ mvn spring-boot:run
 
 **Token配置**
 - Header: `Authorization`
-- Secret: `d2a4c9e17b3f4a8d9c6e1f0b3a8d5c2e`
+- Secret: `your_secret_key`
 - 有效期：30分钟
 - 单用户登录：关闭
 
@@ -645,8 +645,8 @@ public static class ConfigKeys {
 ```json
 {
   "endpoint": "http://localhost:9000",          // 服务端点
-  "access.key": "minioadmin",                   // 访问密钥ID
-  "secret.key": "minioadmin123",                // 访问密钥Secret
+  "access.key": "your_access_key",              // 访问密钥ID
+  "secret.key": "your_secret_key",              // 访问密钥Secret
   "path.style.access": "true",                  // 路径风格访问
   "bucket.name": "angryant-oss-v2"             // 存储桶（可选，默认使用全局）
 }
