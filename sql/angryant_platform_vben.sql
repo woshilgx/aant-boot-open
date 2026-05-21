@@ -9050,7 +9050,7 @@ INSERT INTO `sys_setting` VALUES ('e057411d-1bc6-424a-ac2e-b365aed1ea32', NULL, 
 INSERT INTO `sys_setting` VALUES ('eb0cbd29-62e2-4f42-922c-8ad05863003d', NULL, NULL, NULL, '1', NULL, NULL, 'admin', 'admin', '2021-03-21 16:52:41', '2021-03-21 16:52:41', NULL, '0');
 INSERT INTO `sys_setting` VALUES ('ec7879c7-9ee2-467e-8c7f-bf830fa78842', '本地图片前缀', 'oss_setting', 'base_url', 'http://localhost:1188', NULL, NULL, '', '1', '2021-02-07 21:16:17', '2022-04-26 21:26:30', '', '0');
 INSERT INTO `sys_setting` VALUES ('f02b514f-b690-480a-9b5f-9be7596e4549', '最大客户限制（通用）', 'crm_setting', 'max_customer_count_common', '2', NULL, NULL, 'admin', 'admin', '2021-03-22 07:45:41', '2021-03-25 10:18:39', '', '0');
-INSERT INTO `sys_setting` VALUES ('f5e04443-61f9-4fbd-94e1-c270ab03dfaa', '阿里云 SMS accessKeyId', 'push_aliyun_sms_setting', 'accessKeyId', 'LTAI4Fz6QoAgDckuYow1wGTr', NULL, NULL, '', 'admin', '2020-11-21 22:46:59', '2020-11-22 22:00:33', '', '0');
+INSERT INTO `sys_setting` VALUES ('f5e04443-61f9-4fbd-94e1-c270ab03dfaa', '阿里云 SMS accessKeyId', 'push_aliyun_sms_setting', 'accessKeyId', 'your_accessKeyId', NULL, NULL, '', 'admin', '2020-11-21 22:46:59', '2020-11-22 22:00:33', '', '0');
 INSERT INTO `sys_setting` VALUES ('f5ff8aa7-7548-4194-9798-a21c158ebfe0', '访问控制', 'oss_setting', 'QINIU_type', '', NULL, NULL, '1', '1', '2022-04-26 21:26:30', '2022-04-26 21:26:30', '', '0');
 
 -- ----------------------------
